@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pomodoro Timer App</title>
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    text-align: center;
+    transition: background-color 0.5s;
+    color: white;
+    padding-top: 50px;
+  }
+  h1 {
+    font-size: 2.5rem;
+  }
+  #timer {
+    font-size: 3rem;
+    margin: 20px;
+  }
+  button {
+    margin: 5px;
+    padding: 10px 20px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  button:hover {
+    opacity: 0.8;
+  }
+  .start { background-color: #4CAF50; }
+  .pause { background-color: #f0ad4e; }
+  .reset { background-color: #d9534f; }
+</style>
+</head>
+<body>
+
+<h1>⏱ Pomodoro Timer</h1>
+<h2 id="mode">Work Mode</h2>
+<div id="timer">25:00</div>
+
+<div>
+  <button class="start" id="startBtn">Start</button>
+  <button class="pause" id="pauseBtn">Pause</button>
+  <button class="reset" id="resetBtn">Reset</button>
+</div>
+
+<script>
+  // --- useState simulation ---
+  let state = {
+    seconds: 25 * 60,  // 25 min work timer
+    isRunning: false,
+    mode: "work"
+  };
+
+  let interval = null;
+
+  // --- Update UI based on state ---
+  function render() {
+    const timer = document.getElementById('timer');
+    const mode = document.getElementById('mode');
+
+    const mins = Math.floor(state.seconds / 60);
+    const secs = state.seconds % 60;
+    timer.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+    mode.textContent = state.mode === "work" ? "Work Mode" : "Break Mode";
+    document.body.style.backgroundColor = state.mode === "work" ? "#e74c3c" : "#27ae60";
+  }
+
+  // --- useEffect simulation for timer ---
+  function useEffect() {
+    if (interval) clearInterval(interval);
+    if (state.isRunning) {
+      interval = setInterval(() => {
+        state.seconds--;
+        render();
+
+        // When timer ends
+        if (state.seconds <= 0) {
+          if (state.mode === "work") {
+            state.mode = "break";
+            state.seconds = 5 * 60; // 5 min break
+          } else {
+            state.mode = "work";
+            state.seconds = 25 * 60;
+          }
+          render();
+        }
+      }, 1000);
+    }
+  }
+
+  // --- Button handlers ---
+  document.getElementById('startBtn').addEventListener('click', () => {
+    state.isRunning = true;
+    useEffect();
+  });
+
+  document.getElementById('pauseBtn').addEventListener('click', () => {
+    state.isRunning = false;
+    clearInterval(interval);
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    clearInterval(interval);
+    state.isRunning = false;
+    state.mode = "work";
+    state.seconds = 25 * 60;
+    render();
+  });
+
+  // Initial render
+  render();
+</script>
+
+</body>
+</html>
